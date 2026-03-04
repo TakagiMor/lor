@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>乐橙干饭小分队</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #ffecd2, #fcb69f);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.container {
+    width: 340px;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    text-align: center;
+}
+.title {
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+.window {
+    height: 52px;
+    overflow: hidden;
+    border: 2px solid #ff7a18;
+    border-radius: 12px;
+    margin-bottom: 14px;
+}
+.item {
+    height: 52px;
+    line-height: 52px;
+    font-size: 18px;
+}
+button {
+    width: 100%;
+    height: 46px;
+    border-radius: 23px;
+    border: none;
+    background: linear-gradient(135deg, #ff7a18, #ffb347);
+    color: #fff;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+.history {
+    max-height: 160px;
+    overflow-y: auto;
+    text-align: left;
+    margin-top: 10px;
+}
+.history-item {
+    font-size: 14px;
+    padding: 6px;
+    border-bottom: 1px solid #eee;
+}
+.menu-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+.menu-content {
+    width: 260px;
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: left;
+}
+.menu-item {
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="title">🍜 今天吃什么</div>
+
+    <div class="window">
+        <div id="slot"></div>
+    </div>
+
+    <button onclick="roll()">开始转盘</button>
+    <button onclick="showMenu()">查看菜单</button>
+
+    <div class="history" id="history"></div>
+</div>
+
+<div id="menuModal" class="menu-modal" onclick="hideMenu()">
+    <div class="menu-content" onclick="event.stopPropagation()">
+        <h3>今日菜单</h3>
+        <div id="menuList"></div>
+    </div>
+</div>
+
+<script>
+const foods = [
+    "牛肉板面","兰州拉面","晋来顺手擀面",
+    "裕民面馆","河南烩面","麻辣烫",
+    "胡辣汤","螺蛳粉","伊疆蘭"
+];
+
+const slot = document.getElementById("slot");
+const repeats = 10;
+let html = "";
+for (let i = 0; i < repeats; i++) {
+    for (let f of foods) {
+        html += `<div class="item">${f}</div>`;
+    }
+}
+slot.innerHTML = html;
+
+function getToday() {
+    return new Date().toISOString().split("T")[0];
+}
+
+function roll() {
+    const today = getToday();
+    const record = JSON.parse(localStorage.getItem("eat_record") || "{}");
+
+    if (record.date === today) {
+        alert("今天已经吃过：" + record.food);
+        return;
+    }
+
+    const food = foods[Math.floor(Math.random() * foods.length)];
+    record.date = today;
+    record.food = food;
+    localStorage.setItem("eat_record", JSON.stringify(record));
+
+    alert("今天吃：" + food);
+    loadHistory();
+}
+
+function loadHistory() {
+    const history = document.getElementById("history");
+    const record = JSON.parse(localStorage.getItem("eat_record") || "{}");
+
+    history.innerHTML = "";
+    if (record.date) {
+        history.innerHTML = `<div class="history-item">${record.date} - ${record.food}</div>`;
+    }
+}
+
+function showMenu() {
+    const list = document.getElementById("menuList");
+    list.innerHTML = "";
+    foods.forEach(f => {
+        list.innerHTML += `<div class="menu-item">${f}</div>`;
+    });
+    document.getElementById("menuModal").style.display = "flex";
+}
+
+function hideMenu() {
+    document.getElementById("menuModal").style.display = "none";
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>
